@@ -115,8 +115,7 @@
     "subtitle": "Afnáma, de mid veata in dera cbráh fabundn san.",
     "loading": "Ton lót...",
     "empty_title": "No koa tonafnáma dó.",
-    "empty_hint": "Tonafnáma houhlón kumt bóid. Afnáma dsoagn si dó, ven's midheifa dadsuagém.",
-    "linked_words": "fabundne veata"
+    "empty_hint": "Tonafnáma houhlón kumt bóid. Afnáma dsoagn si dó, ven's midheifa dadsuagém."
   },
   "contributors_page": {
     "title": "Midheifa fo {{language}}",

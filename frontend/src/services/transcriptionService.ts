@@ -43,3 +43,9 @@ export async function transcribeAudio(languageId: string, audio: Blob): Promise<
   });
   return response.data;
 }
+
+/** Transcribe a recording from the archive, in its own language. */
+export async function transcribeStoredAudio(audioId: string): Promise<TranscriptionResult> {
+  const response = await api.post<TranscriptionResult>(`/api/v1/transcribe/audio/${audioId}`);
+  return response.data;
+}

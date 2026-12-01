@@ -140,6 +140,30 @@ def presigned_url(key: str, expires: int = PRESIGN_EXPIRY_SECONDS) -> str:
     )
 
 
+def read_blob(url_path: str) -> bytes | None:
+    """The bytes behind a stored `file_path`, or None if the blob is missing
+    or the path is not ours (e.g. to transcribe a stored recording)."""
+    prefix = "/uploads/"
+    if not url_path.startswith(prefix):
+        return None
+    key = url_path[len(prefix) :]
+
+    bucket = s3_bucket()
+    if bucket:
+        try:
+            return _s3_client().get_object(Bucket=bucket, Key=key)["Body"].read()
+        except Exception:
+            return None
+
+    abs_path = (UPLOADS_ROOT / key).resolve()
+    if not abs_path.is_relative_to(UPLOADS_ROOT):
+        return None
+    try:
+        return abs_path.read_bytes()
+    except FileNotFoundError:
+        return None
+
+
 def delete_blob(url_path: str) -> bool:
     """Best-effort deletion of the blob behind a stored `file_path`.
 
@@ -150,7 +174,7 @@ def delete_blob(url_path: str) -> bool:
     prefix = "/uploads/"
     if not url_path.startswith(prefix):
         return False
-    key = url_path[len(prefix):]
+    key = url_path[len(prefix) :]
 
     bucket = s3_bucket()
     if bucket:

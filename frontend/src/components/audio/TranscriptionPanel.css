@@ -1,41 +1,21 @@
-.transcribe-page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 24px 16px;
+.transcription {
+  display: grid;
+  gap: 8px;
 }
 
-.transcribe-header h1 {
-  margin: 0 0 4px;
-}
-
-.transcribe-header .subtitle {
+.transcription-label {
+  font-size: 0.8rem;
   color: var(--sage);
-  margin: 0 0 20px;
 }
 
-.transcribe-panel {
-  margin-bottom: 18px;
-  padding: 16px 18px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.transcribe-panel h2 {
-  margin: 0 0 12px;
-  font-size: 1rem;
-  color: var(--cream);
-}
-
-.transcribe-audio-actions {
+.transcription-ipa-row {
   display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .transcribe-button {
   display: inline-block;
-  padding: 10px 20px;
+  padding: 8px 16px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--accent, #6f9f8a);
@@ -63,24 +43,22 @@
 }
 
 .transcribe-hint {
-  margin: 10px 0 0;
+  margin: 0;
   color: var(--sage);
   font-size: 0.9rem;
 }
 
 .transcribe-ipa {
-  display: block;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   box-sizing: border-box;
-  margin-bottom: 10px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   background: rgba(0, 0, 0, 0.25);
   border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--cream);
   font-family: 'Charis SIL', 'Doulos SIL', 'Noto Sans', sans-serif;
-  font-size: 1.1rem;
-  resize: vertical;
+  font-size: 1.05rem;
 }
 
 .transcribe-tokens {
@@ -132,8 +110,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 16px;
-  padding-top: 14px;
+  margin-top: 6px;
+  padding-top: 10px;
   border-top: 1px solid var(--line);
 }
 
