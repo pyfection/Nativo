@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     CLAUDE_CLI_PATH: str = "claude"
     AI_SUGGEST_MODEL: str = "haiku"
     AI_SUGGEST_TIMEOUT: int = 60
+    # Story generator: whole chapters of prose, so a stronger model and a
+    # longer wait than the per-word suggestions.
+    AI_STORY_MODEL: str = "sonnet"
+    AI_STORY_TIMEOUT: int = 300
 
     model_config = SettingsConfigDict(
         env_file=".env",

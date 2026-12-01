@@ -100,9 +100,7 @@ def complete_text(
 
     progress = db.get(UserTextProgress, (user_id, text.id))
     if progress is None:
-        progress = UserTextProgress(
-            user_id=user_id, text_id=text.id, difficulty_rating=rating
-        )
+        progress = UserTextProgress(user_id=user_id, text_id=text.id, difficulty_rating=rating)
         db.add(progress)
     else:
         progress.difficulty_rating = rating
@@ -110,9 +108,7 @@ def complete_text(
     for lexeme_id in _confirmed_lexeme_ids_for_text(db, text.id) - clicked:
         row = db.get(UserLexemeKnowledge, (user_id, lexeme_id))
         if row is None:
-            db.add(
-                UserLexemeKnowledge(user_id=user_id, lexeme_id=lexeme_id, score=SCORE_MAX)
-            )
+            db.add(UserLexemeKnowledge(user_id=user_id, lexeme_id=lexeme_id, score=SCORE_MAX))
         else:
             row.score = min(SCORE_MAX, row.score + 1)
 
@@ -218,9 +214,7 @@ def apply_placement(db: Session, user_id: UUID, language_id: UUID, level: str) -
         if lexeme_id in existing:
             continue
         db.add(
-            UserLexemeKnowledge(
-                user_id=user_id, lexeme_id=lexeme_id, score=KNOWN_SCORE_THRESHOLD
-            )
+            UserLexemeKnowledge(user_id=user_id, lexeme_id=lexeme_id, score=KNOWN_SCORE_THRESHOLD)
         )
         seeded += 1
     db.flush()
@@ -263,13 +257,15 @@ def _current_budget(db: Session, user_id: UUID, language_id: UUID) -> int:
 
 
 def _corpus_frequency(db: Session, language_id: UUID) -> dict[UUID, int]:
-    """Confirmed-link count per lexeme across all texts in the language."""
+    """Confirmed-link count per lexeme across the language's human-written
+    texts (AI story chapters would skew it toward the AI's vocabulary)."""
     rows = (
         db.query(WordForm.lexeme_id, func.count(TextWordLink.id))
         .join(TextWordLink, TextWordLink.word_form_id == WordForm.id)
         .join(Text, Text.id == TextWordLink.text_id)
         .filter(
             Text.language_id == language_id,
+            Text.ai_generated.is_(False),
             TextWordLink.status == TextWordLinkStatus.CONFIRMED,
         )
         .group_by(WordForm.lexeme_id)
@@ -349,16 +345,12 @@ def get_learning_path(
                 "total_lexemes": total,
                 "new_lexeme_count": len(new_lexemes),
                 "known_pct": known_pct,
-                "completed_at": completed[text.id].completed_at
-                if text.id in completed
-                else None,
+                "completed_at": completed[text.id].completed_at if text.id in completed else None,
                 "difficulty_rating": completed[text.id].difficulty_rating
                 if text.id in completed
                 else None,
                 # sort keys, stripped before returning
-                "_freq": (
-                    sum(frequency.get(lx, 0) for lx in lexemes) / total if total else 0
-                ),
+                "_freq": (sum(frequency.get(lx, 0) for lx in lexemes) / total if total else 0),
                 "_pin": text.learning_order,
             }
         )
@@ -373,9 +365,7 @@ def get_learning_path(
 
     # Editor-pinned texts jump the computed queue (and the budget) — the pin
     # is the curated on-ramp, so curation wins over the algorithm.
-    pinned = sorted(
-        (e for e in unread if e["_pin"] is not None), key=lambda e: e["_pin"]
-    )
+    pinned = sorted((e for e in unread if e["_pin"] is not None), key=lambda e: e["_pin"])
     rest = [e for e in unread if e["_pin"] is None]
 
     within = [e for e in rest if e["new_lexeme_count"] <= budget]

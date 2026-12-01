@@ -15,6 +15,7 @@ from app.api.v1.endpoints import (
     learn,
     proposals,
     statistics,
+    stories,
     text_links,
     transcribe,
     user_languages,
@@ -40,3 +41,4 @@ router.include_router(learn.router, prefix="/learn", tags=["Learn"])
 router.include_router(transcribe.router, prefix="/transcribe", tags=["Transcription"])
 router.include_router(contribute.router, prefix="/contribute", tags=["Contribute"])
 router.include_router(contributors.router, prefix="/contributors", tags=["Contributors"])
+router.include_router(stories.router, prefix="/stories", tags=["Stories"])

@@ -39,6 +39,7 @@ from app.models.change_proposal import (
 )
 from app.models.language import Language
 from app.models.location import Location
+from app.models.text import Text
 from app.models.text_word_link import TextWordLink, TextWordLinkStatus
 from app.models.user import User
 from app.models.word import (
@@ -346,10 +347,14 @@ def list_proposals(
 
 def lexeme_usage(db: Session, lexeme: Lexeme) -> LexemeUsage:
     form_ids = select(WordForm.id).where(WordForm.lexeme_id == lexeme.id)
+    # Only human-written texts count as evidence of use, not AI stories.
     text_count = db.scalar(
-        select(func.count(distinct(TextWordLink.text_id))).where(
+        select(func.count(distinct(TextWordLink.text_id)))
+        .join(Text, Text.id == TextWordLink.text_id)
+        .where(
             TextWordLink.word_form_id.in_(form_ids),
             TextWordLink.status != TextWordLinkStatus.REJECTED,
+            Text.ai_generated.is_(False),
         )
     )
     audio_count = db.scalar(

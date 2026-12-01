@@ -258,6 +258,9 @@ def define_word_tasks(
             Text.status == TextStatus.PUBLISHED,
             # The writing standard quotes spellings on purpose, wrong ones too.
             Text.document_type != DocumentType.WRITING_STANDARD,
+            # AI stories are corrected in the story editor; their words aren't
+            # evidence that anyone uses them.
+            Text.ai_generated.is_(False),
         )
         .order_by(Text.created_at.asc())
         .all()

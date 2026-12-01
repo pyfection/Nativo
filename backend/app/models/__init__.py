@@ -20,6 +20,7 @@ from app.models.language import Language
 from app.models.learning import DifficultyRating, UserLexemeKnowledge, UserTextProgress
 from app.models.location import Location
 from app.models.source_snippet import SourceSnippet
+from app.models.story import ChapterStatus, Story, StoryChapter, StoryStatus
 from app.models.tag import Tag
 from app.models.text import DocumentType, Text
 from app.models.text_word_link import TextWordLink, TextWordLinkStatus
@@ -70,6 +71,10 @@ __all__ = [
     "Location",
     "Tag",
     "ChangeProposal",
+    "Story",
+    "StoryChapter",
+    "StoryStatus",
+    "ChapterStatus",
     "ProposalVote",
     "ProposalStatus",
     "ProposalType",
