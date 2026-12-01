@@ -282,6 +282,12 @@ export default function DocumentDetail({ selectedLanguage, languages }: Document
               <span className="meta-label">{t('doc_detail.meta_document_type')}</span>
               <span className="meta-value">{getDocumentTypeLabel(activeText.document_type)}</span>
             </div>
+            {activeText.ai_generated && (
+              <div>
+                <span className="meta-label">{t('doc_detail.meta_origin')}</span>
+                <span className="meta-value">{t('doc_detail.ai_generated')}</span>
+              </div>
+            )}
             {activeText.source && (
               <div>
                 <span className="meta-label">{t('doc_detail.meta_source')}</span>

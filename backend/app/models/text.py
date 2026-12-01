@@ -128,6 +128,10 @@ class Text(Base):
     learning_order = Column(Integer, nullable=True)
 
     source = Column(String(500), nullable=True)  # Origin/citation
+    # Written by AI (a story chapter), then corrected by a person. Readable
+    # like any text, but never evidence of how the language is really used:
+    # kept out of word frequencies, usage counts and "words found in texts".
+    ai_generated = Column(Boolean, default=False, server_default="false", nullable=False)
     notes = Column(TextType, nullable=True)  # Internal notes
 
     created_by_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
@@ -155,4 +159,7 @@ class Text(Base):
     )
 
     def __repr__(self):
-        return f"<Text(id={self.id}, title='{self.title}', type={self.document_type}, language_id={self.language_id})>"
+        return (
+            f"<Text(id={self.id}, title='{self.title}', type={self.document_type}, "
+            f"language_id={self.language_id})>"
+        )

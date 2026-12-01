@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.models.text import DocumentType, Text
 from app.models.text_word_link import TextWordLink
-from app.models.word import Lexeme, SpellingVariant, WordForm
+from app.models.word import Lexeme, LexemeStatus, SpellingVariant, WordForm
 from app.schemas.word import (
     SpellingCandidate,
     SpellingCorrection,
@@ -152,6 +152,41 @@ def _dedupe_candidates(
         seen.add(word_form.id)
         candidates.append(_candidate(variant, word_form))
     return candidates
+
+
+class SpellingMapper:
+    """Maps commonly written spellings onto a language's standard ones.
+
+    Built once per request from the published dictionary: `lookup` says
+    whether a word is standard as written ("std"), a recorded variant of one
+    standard form ("map") or of several ("amb"), or unknown ("unk"), with the
+    standard spellings that fit.
+    """
+
+    def __init__(self, db: Session, language_id: UUID):
+        forms = (
+            db.query(WordForm)
+            .join(Lexeme, Lexeme.id == WordForm.lexeme_id)
+            .filter(Lexeme.language_id == language_id, Lexeme.status == LexemeStatus.PUBLISHED)
+            .all()
+        )
+        self._standard = _build_standard_index(forms)
+        self._variants = {
+            key: [(v, wf) for v, wf in matches if wf.lexeme.status == LexemeStatus.PUBLISHED]
+            for key, matches in _build_variant_index(db, language_id).items()
+        }
+
+    def lookup(self, token: str) -> tuple[str, list[str]]:
+        key = fold_for_match(token)
+        if key in self._standard:
+            return "std", [self._standard[key][0].form]
+        spellings: list[str] = []
+        for _variant, word_form in self._variants.get(key, []):
+            if all(fold_for_match(s) != fold_for_match(word_form.form) for s in spellings):
+                spellings.append(word_form.form)
+        if not spellings:
+            return "unk", []
+        return ("map" if len(spellings) == 1 else "amb"), spellings
 
 
 def resolve_token(db: Session, language_id: UUID, token: str) -> SpellingResolution:

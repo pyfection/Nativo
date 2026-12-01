@@ -53,6 +53,7 @@ class TextInDB(TextBase):
 
     id: UUID
     status: TextStatus = TextStatus.PUBLISHED
+    ai_generated: bool = False
     created_by_id: UUID
     created_at: datetime
     updated_at: datetime

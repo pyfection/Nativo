@@ -26,6 +26,8 @@ import ContributorsList from './pages/ContributorsList';
 import GuidedReader from './pages/GuidedReader';
 import Learn from './pages/Learn';
 import Review from './pages/Review';
+import Stories from './pages/Stories';
+import StoryEditor from './pages/StoryEditor';
 import Contribute from './pages/Contribute';
 import ApiTokens from './pages/ApiTokens';
 import DeleteAccount from './pages/DeleteAccount';
@@ -393,6 +395,36 @@ function App() {
                     languages={languages}
                   >
                     <Contribute selectedLanguage={selectedLanguage!} languages={languages} />
+                  </AppLayout>
+                </ProtectedRoute>
+              }
+            />
+
+            {/* AI story generator — editors write stories chapter by chapter */}
+            <Route
+              path="/stories"
+              element={
+                <ProtectedRoute>
+                  <AppLayout
+                    selectedLanguage={selectedLanguage!}
+                    onLanguageChange={setSelectedLanguage}
+                    languages={languages}
+                  >
+                    <Stories selectedLanguage={selectedLanguage!} languages={languages} />
+                  </AppLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/stories/:storyId"
+              element={
+                <ProtectedRoute>
+                  <AppLayout
+                    selectedLanguage={selectedLanguage!}
+                    onLanguageChange={setSelectedLanguage}
+                    languages={languages}
+                  >
+                    <StoryEditor languages={languages} />
                   </AppLayout>
                 </ProtectedRoute>
               }
