@@ -16,9 +16,6 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 os.environ.setdefault("SECRET_KEY", "test-secret-key")
 
 sqlalchemy = pytest.importorskip("sqlalchemy")
-from fastapi import HTTPException, UploadFile  # noqa: E402
-from starlette.datastructures import Headers  # noqa: E402
-
 from app.api.v1.endpoints.audio import (  # noqa: E402
     delete_audio,
     list_text_audio,
@@ -30,8 +27,10 @@ from app.models.text import DocumentType, Text  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
 from app.models.user_language import ProficiencyLevel, UserLanguage  # noqa: E402
 from app.utils import file_storage  # noqa: E402
+from fastapi import HTTPException, UploadFile  # noqa: E402
 from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
+from starlette.datastructures import Headers  # noqa: E402
 
 engine = create_engine("sqlite:///:memory:", future=True)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False, autoflush=False)
@@ -131,6 +130,9 @@ async def test_editor_uploads_narration(db: Session, local_uploads):
         file=_upload_file(),
         word_form_id=None,
         text_id=text.id,
+        language_id=None,
+        transcript_ipa=None,
+        transcript=None,
         duration=7,
         is_primary=False,
         current_user=editor,
@@ -161,6 +163,9 @@ async def test_narration_requires_edit_permission(db: Session):
             file=_upload_file(),
             word_form_id=None,
             text_id=text.id,
+            language_id=None,
+            transcript_ipa=None,
+            transcript=None,
             duration=None,
             is_primary=False,
             current_user=viewer,
@@ -179,6 +184,9 @@ async def test_cannot_attach_to_form_and_text(db: Session):
             file=_upload_file(),
             word_form_id=uuid.uuid4(),
             text_id=text.id,
+            language_id=None,
+            transcript_ipa=None,
+            transcript=None,
             duration=None,
             is_primary=False,
             current_user=editor,
@@ -194,6 +202,9 @@ async def test_narration_unknown_text_404s(db: Session):
             file=_upload_file(),
             word_form_id=None,
             text_id=uuid.uuid4(),
+            language_id=None,
+            transcript_ipa=None,
+            transcript=None,
             duration=None,
             is_primary=False,
             current_user=editor,

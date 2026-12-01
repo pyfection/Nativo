@@ -14,7 +14,7 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 os.environ.setdefault("SECRET_KEY", "test-secret-key")
 
 from app.utils import file_storage  # noqa: E402
-from app.utils.file_storage import StorageError, delete_blob, store_audio  # noqa: E402
+from app.utils.file_storage import StorageError, delete_blob, read_blob, store_audio  # noqa: E402
 
 
 @pytest.fixture
@@ -52,14 +52,19 @@ def test_local_store_and_delete(local_root):
     on_disk = local_root / url_path.removeprefix("/uploads/")
     assert on_disk.read_bytes() == b"RIFFdata"
 
+    assert read_blob(url_path) == b"RIFFdata"
+
     assert delete_blob(url_path) is True
     assert not on_disk.exists()
     assert delete_blob(url_path) is False  # already gone — still no raise
+    assert read_blob(url_path) is None
 
 
 def test_local_delete_refuses_path_escape(local_root):
     (local_root.parent / "victim.txt").write_text("keep me")
     assert delete_blob("/uploads/../victim.txt") is False
+    assert read_blob("/uploads/../victim.txt") is None
+    assert read_blob("/elsewhere/file.wav") is None
     assert (local_root.parent / "victim.txt").exists()
 
 
@@ -89,10 +94,13 @@ def test_s3_store_presign_delete(s3_backend):
     assert obj["Body"].read() == b"opusdata"
     assert obj["ContentType"] == "audio/webm"
 
+    assert read_blob(url_path) == b"opusdata"
+
     signed = file_storage.presigned_url(key)
     assert key in signed and "Signature" in signed
 
     assert delete_blob(url_path) is True
+    assert read_blob(url_path) is None
     with pytest.raises(Exception):
         s3_backend.get_object(Bucket="test-uploads", Key=key)
 
