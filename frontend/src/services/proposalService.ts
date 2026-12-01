@@ -1,4 +1,5 @@
 import api from './api';
+import type { OutboxConfig } from './outbox';
 import { LexemeOrigin, LexemeRecommendation } from './wordService';
 
 // -----------------------------------------------------------------------------
@@ -32,7 +33,7 @@ export interface ChangeProposal {
   language_id: string;
   lexeme_id?: string | null;
   lexeme_lemma?: string | null;
-  proposal_type: 'set_recommendation';
+  proposal_type: 'set_recommendation' | 'add_spelling_variant' | 'add_translation';
   payload: { recommendation: LexemeRecommendation; note?: string | null };
   rationale?: string | null;
   status: ProposalStatus;
@@ -77,11 +78,27 @@ const proposalService = {
     return response.data;
   },
 
-  async vote(proposalId: string, choice: VoteChoice, comment?: string): Promise<ChangeProposal> {
-    const response = await api.post<ChangeProposal>(`/api/v1/proposals/${proposalId}/votes`, {
-      choice,
-      ...(comment && { comment }),
-    });
+  async vote(
+    proposalId: string,
+    choice: VoteChoice,
+    comment?: string,
+    config?: OutboxConfig,
+  ): Promise<ChangeProposal> {
+    const response = await api.post<ChangeProposal>(
+      `/api/v1/proposals/${proposalId}/votes`,
+      { choice, ...(comment && { comment }) },
+      config,
+    );
+    return response.data;
+  },
+
+  /** Settle a suggested addition (spelling variant, translation link). */
+  async review(proposalId: string, approve: boolean, config?: OutboxConfig): Promise<ChangeProposal> {
+    const response = await api.post<ChangeProposal>(
+      `/api/v1/proposals/${proposalId}/review`,
+      { approve },
+      config,
+    );
     return response.data;
   },
 

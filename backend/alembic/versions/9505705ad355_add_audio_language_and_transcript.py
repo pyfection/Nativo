@@ -5,8 +5,8 @@ and a recording can now keep its reviewed transcription. Existing recordings
 get their language from the word form they're linked to, or the text they
 narrate.
 
-Revision ID: d1e2f3a4b5c6
-Revises: b7c8d9e0f1a2
+Revision ID: 9505705ad355
+Revises: e2f3a4b5c6d7
 Create Date: 2026-10-05 00:00:00.000000
 """
 
@@ -16,8 +16,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = "d1e2f3a4b5c6"
-down_revision: str | None = "b7c8d9e0f1a2"
+revision: str = "9505705ad355"
+down_revision: str | None = "e2f3a4b5c6d7"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -4,6 +4,7 @@ Database models for the Nativo language-preservation platform.
 All models use UUID primary keys.
 """
 
+from app.models.ai_suggestion import AiSuggestion
 from app.models.api_token import ApiToken
 from app.models.audio import Audio
 from app.models.change_proposal import (
@@ -18,6 +19,7 @@ from app.models.image import Image
 from app.models.language import Language
 from app.models.learning import DifficultyRating, UserLexemeKnowledge, UserTextProgress
 from app.models.location import Location
+from app.models.source_snippet import SourceSnippet
 from app.models.tag import Tag
 from app.models.text import DocumentType, Text
 from app.models.text_word_link import TextWordLink, TextWordLinkStatus
@@ -54,6 +56,8 @@ from app.models.word import (
 )
 
 __all__ = [
+    "AiSuggestion",
+    "SourceSnippet",
     # Core models
     "User",
     "ApiToken",

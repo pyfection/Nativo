@@ -3,7 +3,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import Sidebar from '../common/Sidebar';
 import LanguageSelector from '../common/LanguageSelector';
 import UILanguageSelector from '../common/UILanguageSelector';
+import ThemeToggle from '../common/ThemeToggle';
 import UserMenu from '../common/UserMenu';
+import OfflineBanner from '../common/OfflineBanner';
 import { Language } from '../../App';
 import './AppLayout.css';
 
@@ -37,9 +39,11 @@ export default function AppLayout({ children, selectedLanguage, onLanguageChange
               onLanguageJoined={handleLanguageJoined}
             />
             <UILanguageSelector />
+            <ThemeToggle />
             <UserMenu />
           </div>
         </div>
+        <OfflineBanner />
       </header>
 
       {/* Main Content Area. The sidebar is the map of what the platform is —
