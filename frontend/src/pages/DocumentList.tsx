@@ -20,7 +20,7 @@ export default function DocumentList({ selectedLanguage }: DocumentListProps) {
   const [documents, setDocuments] = useState<DocumentListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  
+
   // Filters
   const [filters, setFilters] = useState({ search: '' });
 
@@ -94,6 +94,11 @@ export default function DocumentList({ selectedLanguage }: DocumentListProps) {
           {canVerify && (
             <button onClick={() => navigate('/review')} className="btn-secondary">
               {t('docs_page.review_queue')}
+            </button>
+          )}
+          {canEdit && (
+            <button onClick={() => navigate('/stories')} className="btn-secondary">
+              ✨ {t('docs_page.write_story')}
             </button>
           )}
           {isAuthenticated && (
@@ -261,4 +266,3 @@ export default function DocumentList({ selectedLanguage }: DocumentListProps) {
     </div>
   );
 }
-

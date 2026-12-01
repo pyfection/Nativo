@@ -167,7 +167,7 @@ class FakeAI:
             return {"idea": "A boy and his dog get lost in the fog."}
         if keys == {"title", "outline", "sheet"}:
             return {
-                "title": "Da Belo",
+                "title": "Da Hund hod an Nam",
                 "outline": ["They set off.", "Fog.", "Home again."],
                 "sheet": "Maks: a boy. Belo: his dog.",
             }
@@ -278,7 +278,12 @@ def test_planning_and_its_failure(db: Session, world, monkeypatch):
     ai = FakeAI(monkeypatch)
     story = _story(db, editor, bar, eng)
     assert story.status == StoryStatus.READY
-    assert (story.title, story.outline[1], story.job_started_at) == ("Da Belo", "Fog.", None)
+    # The title goes through the mapper too.
+    assert (story.title, story.outline[1], story.job_started_at) == (
+        "Da hund hód an Nam",
+        "Fog.",
+        None,
+    )
     assert story_service.story_out(story).working is False
 
     ai.fail = True
@@ -435,7 +440,7 @@ def test_accepting_saves_a_document_recaps_and_writes_on(db: Session, world, mon
     document = db.get(Document, first.document_id)
     texts = {t.language_id: t for t in db.query(Text).filter(Text.document_id == document.id)}
     assert texts[bar.id].content == "Da maks hód an hund."
-    assert texts[bar.id].title == "Da Belo: Af d'óim"
+    assert texts[bar.id].title == "Da hund hód an Nam: Af d'óim"
     assert texts[eng.id].content == "Maks has a dog."
     assert all(t.ai_generated and t.status == TextStatus.PUBLISHED for t in texts.values())
     assert "corrected by editor" in texts[bar.id].source

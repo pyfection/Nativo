@@ -99,6 +99,8 @@ export interface Text {
   is_primary: boolean;
   source?: string;
   notes?: string;
+  /** Written by AI (a story chapter) and corrected by a person; not usage evidence. */
+  ai_generated?: boolean;
   /** Editor pin for the guided learning path (null = computed placement). */
   learning_order?: number | null;
   created_by_id: string;

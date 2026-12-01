@@ -689,7 +689,9 @@ def accept_chapter(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The chapter is empty")
     _start_job(story)
 
-    credit = f"AI-written story, corrected by {user.username}"
+    # The Origin line already says "written by AI"; the source says which
+    # story and chapter, and who corrected it.
+    credit = f"Story “{story.title or ''}”, chapter {chapter.number}, corrected by {user.username}"
     prefix = f"{story.title}: " if story.title else ""
     document = Document(created_by_id=user.id)
     db.add(document)
@@ -758,7 +760,7 @@ def run_job(kind: str, story_id: UUID, chapter_id: UUID | None = None) -> None:
             return
         try:
             if kind == "plan":
-                _plan(story)
+                _plan(db, story)
             elif kind == "chapter":
                 _write(db, story, db.get(StoryChapter, chapter_id))
             elif kind == "accepted":
@@ -799,9 +801,12 @@ def _fail(story: Story, kind: str, chapter_id: UUID | None, message: str) -> Non
         story.job_error = message
 
 
-def _plan(story: Story) -> None:
+def _plan(db: Session, story: Story) -> None:
     answer = _ask(_plan_prompt(story), PLAN_SCHEMA, long=True)
-    story.title = _clean(answer.get("title"), 500) or None
+    title = _clean(answer.get("title"), 500)
+    if title:  # the title goes through the mapper like the chapters
+        title = segments_text(build_segments(title, SpellingMapper(db, story.language_id)))
+    story.title = title or None
     story.outline = [_clean(line) for line in answer.get("outline") or [] if _clean(line)]
     story.sheet = _clean(answer.get("sheet"), 8000) or None
     story.status = StoryStatus.READY
